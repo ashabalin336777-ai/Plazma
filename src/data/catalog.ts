@@ -3,17 +3,6 @@ import type { OrderItem } from '@/types/order'
 
 export type CatalogCategory = 'Трубы НПВХ' | 'Фитинги' | 'Арматура'
 
-/** Встроенные SVG-схемы, без внешних картинок */
-export type IllustrationKind =
-  | 'pipe'
-  | 'elbow45'
-  | 'elbow87'
-  | 'tee'
-  | 'tee-reduced'
-  | 'coupling'
-  | 'cap'
-  | 'check-valve'
-
 export interface ProductSpec {
   label: string
   value: string
@@ -27,10 +16,14 @@ export interface CatalogProduct {
   category: CatalogCategory
   description: string
   specs: ProductSpec[]
-  illustration: IllustrationKind
 }
 
 export const CATALOG_CATEGORIES: readonly CatalogCategory[] = ['Трубы НПВХ', 'Фитинги', 'Арматура']
+
+/** Иллюстративное фото товара: public/images/products/item-NN.jpg (см. manifest.json) */
+export function productImageSrc(id: number): string {
+  return `/images/products/item-${String(id).padStart(2, '0')}.jpg`
+}
 
 export const catalogProducts: CatalogProduct[] = [
   {
@@ -45,7 +38,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Жёсткость', value: 'SN4' },
       { label: 'Длина', value: '3000 мм' },
     ],
-    illustration: 'pipe',
   },
   {
     id: 2,
@@ -58,7 +50,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Жёсткость', value: 'SN4' },
       { label: 'Длина', value: '2000 мм' },
     ],
-    illustration: 'pipe',
   },
   {
     id: 3,
@@ -70,7 +61,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Диаметр', value: 'DN110' },
       { label: 'Угол', value: '45°' },
     ],
-    illustration: 'elbow45',
   },
   {
     id: 4,
@@ -82,7 +72,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Диаметр', value: 'DN110' },
       { label: 'Угол', value: '87°' },
     ],
-    illustration: 'elbow87',
   },
   {
     id: 5,
@@ -94,7 +83,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Диаметр', value: 'DN110' },
       { label: 'Угол отвода', value: '45°' },
     ],
-    illustration: 'tee',
   },
   {
     id: 6,
@@ -106,7 +94,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Диаметр', value: 'DN110' },
       { label: 'Тип', value: 'соединительная' },
     ],
-    illustration: 'coupling',
   },
   {
     id: 7,
@@ -118,7 +105,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Диаметр', value: 'DN110' },
       { label: 'Тип', value: 'заглушка' },
     ],
-    illustration: 'cap',
   },
   {
     id: 8,
@@ -131,7 +117,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Жёсткость', value: 'SN4' },
       { label: 'Длина', value: '3000 мм' },
     ],
-    illustration: 'pipe',
   },
   {
     id: 9,
@@ -143,7 +128,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Диаметр', value: 'DN110' },
       { label: 'Тип', value: 'обратный канализационный' },
     ],
-    illustration: 'check-valve',
   },
   {
     id: 10,
@@ -157,7 +141,6 @@ export const catalogProducts: CatalogProduct[] = [
       { label: 'Отвод', value: 'DN110' },
       { label: 'Угол отвода', value: '45°' },
     ],
-    illustration: 'tee-reduced',
   },
 ]
 
@@ -169,6 +152,7 @@ export interface ProductView {
   priceKopecks: number | null
   eta: string | null
   pending: boolean
+  image: string
 }
 
 export function getProductView(id: number): ProductView | null {
@@ -181,5 +165,6 @@ export function getProductView(id: number): ProductView | null {
     priceKopecks: item.unitPriceKopecks,
     eta: item.shippingEta,
     pending: item.status === 'pending',
+    image: productImageSrc(id),
   }
 }

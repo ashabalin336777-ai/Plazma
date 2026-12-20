@@ -6,27 +6,36 @@ import ProcessStepper from '@/components/ProcessStepper.vue'
 import NextStepCard from '@/components/NextStepCard.vue'
 import ItemsTable from '@/components/ItemsTable.vue'
 import ItemCard from '@/components/ItemCard.vue'
+import ShippingSummary from '@/components/ShippingSummary.vue'
 import PayerCard from '@/components/PayerCard.vue'
 import TotalNotice from '@/components/TotalNotice.vue'
 import StateSwitcher from '@/components/StateSwitcher.vue'
 import MobileInvoiceBar from '@/components/MobileInvoiceBar.vue'
 import ProductDialog from '@/components/ProductDialog.vue'
+import OfferDialog from '@/components/OfferDialog.vue'
 import { order } from '@/data/order'
 import { PAYMENT_LABELS } from '@/data/states'
 import { getProductView } from '@/data/catalog'
+import { DEMO_OFFER_NOTE, PENDING_OFFERS, type PendingOffer } from '@/data/pendingOffers'
 import { useOrderState } from '@/composables/useOrderState'
+import { usePendingSelection } from '@/composables/usePendingSelection'
 import { buildSteps } from '@/lib/steps'
 import { formatRub, sumMatched } from '@/lib/money'
+import { buildOfferPricing, buildShippingGroups } from '@/lib/pricing'
 
 const route = useRoute()
 const { stateKey, config, setState } = useOrderState()
+const { selectedOffer, selectOffer, clearSelection } = usePendingSelection()
 
 const isKnownOrder = computed(() => route.params.id === order.number)
 
-// Итог не хардкодим: считаем по подобранным позициям и сверяем с данными заявки
+// Итог не хардкодим: считаем по подобранным позициям и сверяем с данными заявки.
+// Базовый итог по счёту не меняется от выбора варианта по позиции 10.
 const processed = order.items.filter((item) => item.status === 'matched').length
-const total = sumMatched(order.items)
-const integrityOk = total === order.totalKopecks && processed === order.processedCount
+const integrityOk = sumMatched(order.items) === order.totalKopecks && processed === order.processedCount
+
+const pricing = computed(() => buildOfferPricing(order.items, selectedOffer.value))
+const shippingGroups = computed(() => buildShippingGroups(order.items, selectedOffer.value))
 
 const steps = computed(() =>
   buildSteps(config.value, { processed: order.processedCount, total: order.totalCount }, order.invoice.number),
@@ -36,11 +45,41 @@ const paymentLabel = computed(() => PAYMENT_LABELS[config.value.paymentStatus])
 const totalNote = `по ${processed} из ${order.totalCount} позиций`
 const totalLabel = `Итого по подобранным позициям (${processed})`
 
+const positionsChip = computed(() =>
+  selectedOffer.value
+    ? `${processed} из ${order.totalCount} по счёту + 1 выбрано клиентом (демо)`
+    : `Подобрано ${processed} из ${order.totalCount}`,
+)
+
+const demoTotal = computed(() =>
+  pricing.value.withOfferKopecks === null ? null : { totalKopecks: pricing.value.withOfferKopecks, note: DEMO_OFFER_NOTE },
+)
+
+const totalText = computed(() =>
+  selectedOffer.value
+    ? `Базовый итог по счёту ${order.invoice.number} — ${formatRub(pricing.value.baseKopecks)} (${processed} позиций). Позиция 10 в счёт не входит.`
+    : config.value.totalNotice,
+)
+
+const pendingItem = computed(() => order.items.find((item) => item.status === 'pending') ?? null)
+const pendingQuantity = computed(() => pendingItem.value?.quantity ?? 0)
+const pendingUnit = computed(() => pendingItem.value?.unit ?? 'шт.')
+
 const selectedId = ref<number | null>(null)
 const selectedView = computed(() => (selectedId.value === null ? null : getProductView(selectedId.value)))
+const offersOpen = ref(false)
 
 function openProduct(id: number) {
   selectedId.value = id
+}
+
+function chooseOffer(id: PendingOffer['id']) {
+  selectOffer(id)
+  offersOpen.value = false
+}
+
+function openOffers() {
+  offersOpen.value = true
 }
 </script>
 
@@ -72,9 +111,10 @@ function openProduct(id: number) {
       :processing-tone="config.processingTone"
       :payment-label="paymentLabel"
       :payment-tone="config.paymentTone"
-      :total-kopecks="total"
+      :total-kopecks="pricing.baseKopecks"
       :total-title="config.totalTitle"
       :total-note="totalNote"
+      :offer-total-kopecks="pricing.withOfferKopecks"
     />
 
     <section class="rounded-block border border-line bg-surface p-5 shadow-sm lg:p-6" aria-labelledby="stages-title">
@@ -95,28 +135,35 @@ function openProduct(id: number) {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="items-title" class="text-lg font-semibold text-ink">Позиции заявки</h2>
         <span class="rounded-full bg-brand-tint px-3 py-1 text-sm font-medium text-brand-button">
-          Подобрано {{ processed }} из {{ order.totalCount }}
+          {{ positionsChip }}
         </span>
       </div>
 
       <!-- Прогресс подбора: каждый сегмент — одна позиция -->
-      <div class="flex gap-1" role="img" :aria-label="`Подобрано ${processed} из ${order.totalCount} позиций`">
+      <div class="flex gap-1" role="img" :aria-label="positionsChip">
         <span
           v-for="item in order.items"
           :key="item.id"
           class="h-1.5 flex-1 rounded-full"
-          :class="item.status === 'matched' ? 'bg-brand' : 'bg-warn/50'"
+          :class="
+            item.status === 'matched' ? 'bg-brand' : selectedOffer ? 'bg-brand/40' : 'bg-warn/50'
+          "
         />
       </div>
+
+      <ShippingSummary :groups="shippingGroups" />
 
       <ItemsTable
         :items="order.items"
         :pending-chip="config.pendingChip"
         :pending-note="config.pendingNote"
         :pending-eta="config.pendingEta"
+        :selected-offer="selectedOffer"
         :total-label="totalLabel"
-        :total-kopecks="total"
+        :total-kopecks="pricing.baseKopecks"
         @open="openProduct"
+        @open-offers="openOffers"
+        @reset-offer="clearSelection"
       />
 
       <div class="flex flex-col gap-3 lg:hidden">
@@ -127,21 +174,24 @@ function openProduct(id: number) {
           :pending-chip="config.pendingChip"
           :pending-note="config.pendingNote"
           :pending-eta="config.pendingEta"
+          :offer="selectedOffer"
           @open="openProduct"
+          @open-offers="openOffers"
+          @reset-offer="clearSelection"
         />
         <div class="flex items-center justify-between rounded-block border border-line bg-surface px-4 py-3 shadow-sm">
           <span class="text-sm font-medium text-ink-2">{{ totalLabel }}</span>
-          <span class="text-lg font-semibold tabular-nums text-ink">{{ formatRub(total) }}</span>
+          <span class="text-lg font-semibold tabular-nums text-ink">{{ formatRub(pricing.baseKopecks) }}</span>
         </div>
       </div>
     </section>
 
-    <TotalNotice :text="config.totalNotice" />
+    <TotalNotice :text="totalText" :demo="demoTotal" />
 
     <PayerCard :payer="order.payer" />
 
     <MobileInvoiceBar
-      :total-kopecks="total"
+      :total-kopecks="pricing.baseKopecks"
       :caption="config.totalTitle"
       :invoice="order.invoice"
     />
@@ -151,6 +201,16 @@ function openProduct(id: number) {
       :view="selectedView"
       :pending-eta="config.pendingEta"
       @close="selectedId = null"
+    />
+
+    <OfferDialog
+      v-if="offersOpen && pendingItem"
+      :offers="PENDING_OFFERS"
+      :quantity="pendingQuantity"
+      :unit="pendingUnit"
+      :selected-id="selectedOffer?.id ?? null"
+      @select="chooseOffer"
+      @close="offersOpen = false"
     />
   </div>
 </template>

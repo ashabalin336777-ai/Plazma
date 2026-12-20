@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
-import ProductIllustration from '@/components/ProductIllustration.vue'
+import ProductImage from '@/components/ProductImage.vue'
 import ProductDialog from '@/components/ProductDialog.vue'
 import { CATALOG_CATEGORIES, catalogProducts, getProductView, type CatalogCategory } from '@/data/catalog'
 import { DEFAULT_DEMO_STATE, DEMO_STATES } from '@/data/states'
@@ -86,8 +86,8 @@ const selectedView = computed(() => (selectedId.value === null ? null : getProdu
           :class="view.pending ? 'bg-warn-tint/40' : ''"
           @click="selectedId = view.product.id"
         >
-          <div class="h-40 bg-surface-alt p-4">
-            <ProductIllustration :kind="view.product.illustration" :label="`Схема: ${view.product.title}`" />
+          <div class="h-44 overflow-hidden border-b border-line bg-white">
+            <ProductImage :src="view.image" :alt="view.product.title" class="size-full" />
           </div>
           <div class="flex flex-1 flex-col gap-2 p-4">
             <div class="flex flex-wrap items-center gap-2">

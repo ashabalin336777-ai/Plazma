@@ -13,7 +13,7 @@ defineProps<{ totalKopecks: number; caption: string; invoice: Invoice }>()
   >
     <div class="mx-auto flex max-w-xl items-center gap-3">
       <div class="min-w-0">
-        <p class="text-xs text-mute">{{ caption }}</p>
+        <p class="whitespace-nowrap text-xs text-mute">{{ caption }}</p>
         <p class="text-lg font-semibold tabular-nums text-ink">{{ formatRub(totalKopecks) }}</p>
       </div>
       <a

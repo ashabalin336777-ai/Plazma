@@ -16,6 +16,8 @@ defineProps<{
   totalKopecks: number
   totalTitle: string
   totalNote: string
+  /** Расчёт с учётом выбранного демо-варианта позиции 10; null — вариант не выбран */
+  offerTotalKopecks: number | null
 }>()
 </script>
 
@@ -41,6 +43,10 @@ defineProps<{
           <p class="text-sm text-mute">{{ totalTitle }}</p>
           <p class="text-[32px] font-semibold leading-tight text-ink tabular-nums">{{ formatRub(totalKopecks) }}</p>
           <p class="text-sm text-mute">{{ totalNote }}</p>
+          <p v-if="offerTotalKopecks !== null" class="mt-2 text-sm text-ink-2">
+            Расчёт с учётом позиции 10 (демо):
+            <span class="font-semibold tabular-nums text-brand-button">{{ formatRub(offerTotalKopecks) }}</span>
+          </p>
         </div>
 
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center lg:flex-col lg:items-end">

@@ -1,31 +1,19 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { X } from 'lucide-vue-next'
-import ProductIllustration from '@/components/ProductIllustration.vue'
+import ProductImage from '@/components/ProductImage.vue'
+import { useDialog } from '@/composables/useDialog'
 import { formatRub } from '@/lib/money'
 import type { ProductView } from '@/data/catalog'
 
-defineProps<{ view: ProductView; pendingEta: string }>()
+const props = defineProps<{ view: ProductView; pendingEta: string }>()
 const emit = defineEmits<{ close: [] }>()
 
 const closeButton = ref<HTMLButtonElement | null>(null)
-let previousOverflow = ''
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') emit('close')
-}
-
-onMounted(() => {
-  previousOverflow = document.body.style.overflow
-  document.body.style.overflow = 'hidden'
-  window.addEventListener('keydown', onKeydown)
-  closeButton.value?.focus()
-})
-
-onBeforeUnmount(() => {
-  document.body.style.overflow = previousOverflow
-  window.removeEventListener('keydown', onKeydown)
-})
+useDialog(
+  () => emit('close'),
+  () => closeButton.value,
+)
 </script>
 
 <template>
@@ -53,8 +41,8 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div class="mt-3 h-44 rounded-block bg-surface-alt p-4">
-        <ProductIllustration :kind="view.product.illustration" :label="`Схема: ${view.product.title}`" />
+      <div class="mt-3 flex h-56 items-center justify-center overflow-hidden rounded-block border border-line bg-white">
+        <ProductImage :src="view.image" :alt="view.product.title" class="size-full" />
       </div>
 
       <h2 id="product-dialog-title" class="mt-5 text-xl font-semibold leading-snug text-ink">
@@ -97,7 +85,7 @@ onBeforeUnmount(() => {
       </dl>
 
       <p class="mt-4 text-xs text-mute">
-        Схема для ознакомления, не в масштабе. Характеристики учебные.
+        Фото иллюстративное, из открытых каталогов. Характеристики учебные.
       </p>
     </section>
   </div>
