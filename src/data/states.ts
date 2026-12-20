@@ -63,7 +63,7 @@ export const DEMO_STATES: Record<DemoStateKey, DemoStateConfig> = {
     paymentTone: 'neutral',
     totalTitle: 'Предварительный итог',
     now: 'Подобрали 9 из 10 позиций. Итог по ним — 131 786 ₽. Позиция 10 ожидает подбора.',
-    next: 'Подберём тройник DN160/110 45° и сформируем счёт. Итог может измениться.',
+    next: 'Предварительный счёт по 9 подобранным позициям уже можно скачать. После подбора тройника DN160/110 45° обновим итог и счёт.',
     actionRequired: false,
     actionText: null,
     pendingChip: 'Ожидает подбора',
@@ -74,7 +74,7 @@ export const DEMO_STATES: Record<DemoStateKey, DemoStateConfig> = {
   },
   invoice_ready: {
     key: 'invoice_ready',
-    switcherLabel: 'Счёт готов',
+    switcherLabel: 'Счёт готов (9 из 10)',
     activeStep: 4,
     finished: false,
     step4Subtitle: 'Ожидает оплаты',

@@ -37,8 +37,11 @@ const integrityOk = sumMatched(order.items) === order.totalKopecks && processed 
 const pricing = computed(() => buildOfferPricing(order.items, selectedOffer.value))
 const shippingGroups = computed(() => buildShippingGroups(order.items, selectedOffer.value))
 
+// С выбранным вариантом по позиции 10 все позиции заявки подобраны (включая выбранную)
+const processedWithOffer = computed(() => (selectedOffer.value ? processed + 1 : processed))
+
 const steps = computed(() =>
-  buildSteps(config.value, { processed: order.processedCount, total: order.totalCount }, order.invoice.number),
+  buildSteps(config.value, { processed: processedWithOffer.value, total: order.totalCount }, order.invoice.number),
 )
 
 const paymentLabel = computed(() => PAYMENT_LABELS[config.value.paymentStatus])
@@ -47,7 +50,7 @@ const totalLabel = `Итого по подобранным позициям (${p
 
 const positionsChip = computed(() =>
   selectedOffer.value
-    ? `${processed} из ${order.totalCount} по счёту + 1 выбрано клиентом (демо)`
+    ? `Подобрано ${processedWithOffer.value} из ${order.totalCount} (включая выбранный вариант по поз. 10)`
     : `Подобрано ${processed} из ${order.totalCount}`,
 )
 
@@ -57,7 +60,7 @@ const demoTotal = computed(() =>
 
 const totalText = computed(() =>
   selectedOffer.value
-    ? `Исходный счёт ${order.invoice.number} — ${formatRub(pricing.value.baseKopecks)} (${processed} позиций). Обновлённый счёт включает позицию 10.`
+    ? `Обновлённый расчёт по всем 10 позициям (включая выбранный вариант по позиции 10) — ${formatRub(pricing.value.withOfferKopecks ?? pricing.value.baseKopecks)}. Обновлённый учебный PDF-счёт доступен для скачивания; исходный счёт на 9 позиций (${formatRub(pricing.value.baseKopecks)}) также сохранён рядом.`
     : config.value.totalNotice,
 )
 

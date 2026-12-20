@@ -38,6 +38,9 @@ function sumFor(unitPriceKopecks: number): number {
         <div>
           <h2 id="offer-dialog-title" class="text-xl font-semibold text-ink">Варианты поставщика для позиции 10</h2>
           <p class="mt-1 text-sm text-ink-2">Тройник DN160/110 45°, {{ quantity }} {{ unit }}</p>
+          <p class="mt-2 text-sm font-medium text-ink">
+            Менеджер подобрал 3 варианта по позиции 10 — выберите подходящий для включения в счёт (демо)
+          </p>
         </div>
         <button
           ref="closeButton"

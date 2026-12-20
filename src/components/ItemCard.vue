@@ -75,7 +75,7 @@ const selected = computed(() => pending.value && props.offer !== null)
       <div class="min-w-0">
         <p class="text-xs uppercase tracking-wide text-mute-2">Подобрано</p>
         <template v-if="pending && !selected">
-          <p class="font-medium text-ink">Предложение пока не подобрано</p>
+          <p class="font-medium text-ink">Менеджер подбирает предложение поставщика</p>
           <p class="mt-1 text-sm text-warn-text">{{ pendingNote }}</p>
           <p class="mt-1 text-xs text-mute">{{ pendingEta }}</p>
           <button

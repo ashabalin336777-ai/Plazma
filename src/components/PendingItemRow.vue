@@ -56,7 +56,7 @@ const emit = defineEmits<{
                 </p>
               </template>
               <template v-else>
-                <p class="font-medium text-ink">Предложение пока не подобрано</p>
+                <p class="font-medium text-ink">Менеджер подбирает предложение поставщика</p>
                 <p class="mt-1 text-warn-text">{{ note }}</p>
               </template>
 
