@@ -74,7 +74,7 @@ export const DEMO_STATES: Record<DemoStateKey, DemoStateConfig> = {
   },
   invoice_ready: {
     key: 'invoice_ready',
-    switcherLabel: 'Подбор завершён, счёт готов',
+    switcherLabel: 'Счёт готов',
     activeStep: 4,
     finished: false,
     step4Subtitle: 'Ожидает оплаты',
@@ -94,7 +94,7 @@ export const DEMO_STATES: Record<DemoStateKey, DemoStateConfig> = {
   },
   paid: {
     key: 'paid',
-    switcherLabel: 'Оплачен, готовится к отгрузке',
+    switcherLabel: 'Оплачен',
     activeStep: 4,
     finished: false,
     step4Subtitle: 'Готовится к отгрузке',
@@ -114,7 +114,7 @@ export const DEMO_STATES: Record<DemoStateKey, DemoStateConfig> = {
   },
   completed: {
     key: 'completed',
-    switcherLabel: 'Отгружен / выполнен',
+    switcherLabel: 'Выполнен',
     activeStep: 5,
     finished: true,
     step4Subtitle: 'Отгружено',

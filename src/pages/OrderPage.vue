@@ -57,7 +57,7 @@ const demoTotal = computed(() =>
 
 const totalText = computed(() =>
   selectedOffer.value
-    ? `Базовый итог по счёту ${order.invoice.number} — ${formatRub(pricing.value.baseKopecks)} (${processed} позиций). Позиция 10 в счёт не входит.`
+    ? `Исходный счёт ${order.invoice.number} — ${formatRub(pricing.value.baseKopecks)} (${processed} позиций). Обновлённый счёт включает позицию 10.`
     : config.value.totalNotice,
 )
 
@@ -93,8 +93,6 @@ function openOffers() {
   </div>
 
   <div v-else class="flex flex-col gap-6 pb-28 lg:pb-0">
-    <StateSwitcher :model-value="stateKey" @update:model-value="setState" />
-
     <div
       v-if="!integrityOk"
       role="alert"
@@ -115,7 +113,10 @@ function openOffers() {
       :total-title="config.totalTitle"
       :total-note="totalNote"
       :offer-total-kopecks="pricing.withOfferKopecks"
+      :offer="selectedOffer"
     />
+
+    <StateSwitcher :model-value="stateKey" @update:model-value="setState" />
 
     <section class="rounded-block border border-line bg-surface p-5 shadow-sm lg:p-6" aria-labelledby="stages-title">
       <h2 id="stages-title" class="mb-5 text-base font-semibold text-ink">Этапы обработки</h2>
@@ -127,8 +128,7 @@ function openOffers() {
       :next="config.next"
       :action-required="config.actionRequired"
       :action-text="config.actionText"
-      :invoice-url="order.invoice.url"
-      :invoice-filename="order.invoice.filename"
+      :offer="selectedOffer"
     />
 
     <section aria-labelledby="items-title" class="flex flex-col gap-4">
@@ -191,9 +191,9 @@ function openOffers() {
     <PayerCard :payer="order.payer" />
 
     <MobileInvoiceBar
-      :total-kopecks="pricing.baseKopecks"
-      :caption="config.totalTitle"
-      :invoice="order.invoice"
+      :total-kopecks="pricing.withOfferKopecks ?? pricing.baseKopecks"
+      :caption="selectedOffer ? 'С позицией 10 (демо)' : config.totalTitle"
+      :offer="selectedOffer"
     />
 
     <ProductDialog

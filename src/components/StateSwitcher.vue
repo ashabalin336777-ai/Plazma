@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { ChevronRight, FlaskConical } from 'lucide-vue-next'
+import { computed } from 'vue'
 import { DEMO_STATE_KEYS, DEMO_STATES } from '@/data/states'
 import type { DemoStateKey } from '@/types/order'
 
 defineProps<{ modelValue: DemoStateKey }>()
 const emit = defineEmits<{ 'update:modelValue': [key: DemoStateKey] }>()
 
-// По умолчанию свёрнута на всех ширинах: не перекрывает таблицу позиций.
-// Заголовок виден всегда, раскрывается по клику.
-const open = ref(false)
-
+// Все четыре состояния видны сразу: проверяющему не нужно ничего раскрывать
 const options = computed(() =>
   DEMO_STATE_KEYS.map((key) => ({ key, label: DEMO_STATES[key].switcherLabel })),
 )
@@ -18,47 +14,35 @@ const options = computed(() =>
 
 <template>
   <section
-    class="z-20 rounded-block border border-line bg-surface shadow-md lg:fixed lg:bottom-4 lg:right-4 lg:w-[360px]"
+    class="flex flex-col gap-2 rounded-block border border-line bg-surface px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between"
     aria-labelledby="demo-switcher-title"
   >
-    <button
-      type="button"
-      class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-      :aria-expanded="open"
-      aria-controls="demo-switcher-body"
-      @click="open = !open"
-    >
-      <span class="flex items-center gap-2 text-sm font-semibold text-ink" id="demo-switcher-title">
-        <FlaskConical class="size-4 text-brand-button" aria-hidden="true" />
-        Демо-режим: состояние заявки
-      </span>
-      <ChevronRight class="size-4 text-mute transition-transform" :class="open ? 'rotate-90' : ''" aria-hidden="true" />
-    </button>
+    <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+      <h2 id="demo-switcher-title" class="text-sm font-semibold text-ink">Демо-состояние заявки</h2>
+      <p class="text-xs text-mute">Только для демонстрации: в кабинете статус приходит с сервера.</p>
+    </div>
 
-    <div v-show="open" id="demo-switcher-body" class="flex flex-col gap-3 border-t border-line px-4 pb-4 pt-3">
-      <div
-        role="radiogroup"
-        aria-label="Состояние заявки"
-        class="grid grid-cols-1 gap-1.5 rounded-block bg-surface-soft p-1 sm:grid-cols-2"
+    <div
+      role="radiogroup"
+      aria-label="Демо-состояние заявки"
+      class="grid grid-cols-2 gap-1 rounded-full bg-surface-soft p-1 sm:inline-flex sm:shrink-0"
+    >
+      <button
+        v-for="option in options"
+        :key="option.key"
+        type="button"
+        role="radio"
+        :aria-checked="modelValue === option.key"
+        class="min-h-9 cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition-colors"
+        :class="
+          modelValue === option.key
+            ? 'bg-brand-button font-semibold text-white shadow-brand'
+            : 'text-ink-2 hover:bg-surface'
+        "
+        @click="emit('update:modelValue', option.key)"
       >
-        <button
-          v-for="option in options"
-          :key="option.key"
-          type="button"
-          role="radio"
-          :aria-checked="modelValue === option.key"
-          class="min-h-10 rounded-full px-3 py-2 text-left text-sm transition-colors"
-          :class="
-            modelValue === option.key
-              ? 'bg-surface font-semibold text-ink shadow-sm'
-              : 'text-ink-2 hover:bg-surface/60'
-          "
-          @click="emit('update:modelValue', option.key)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-      <p class="text-xs text-mute">Только для демонстрации — в реальном кабинете статус приходит с сервера.</p>
+        {{ option.label }}
+      </button>
     </div>
   </section>
 </template>

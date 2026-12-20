@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { CircleAlert, CircleCheck } from 'lucide-vue-next'
 import { computed } from 'vue'
+import { CircleAlert, CircleCheck } from 'lucide-vue-next'
+import InvoiceActions from '@/components/InvoiceActions.vue'
+import type { PendingOffer } from '@/data/pendingOffers'
 
 const props = defineProps<{
   now: string
   next: string
   actionRequired: boolean
   actionText: string | null
-  invoiceUrl: string
-  invoiceFilename: string
+  offer: PendingOffer | null
 }>()
 
 const actionLabel = computed(() => props.actionText ?? 'Действие не требуется')
@@ -42,14 +43,9 @@ const actionLabel = computed(() => props.actionText ?? 'Действие не т
           <CircleCheck v-else class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {{ actionLabel }}
         </p>
-        <a
-          v-if="actionRequired"
-          :href="invoiceUrl"
-          :download="invoiceFilename"
-          class="mt-3 inline-flex h-10 items-center justify-center rounded-full bg-brand-button px-4 text-sm font-medium text-white hover:bg-brand-hover active:bg-brand-press"
-        >
-          Скачать счёт PDF
-        </a>
+        <div v-if="actionRequired" class="mt-3">
+          <InvoiceActions :offer="offer" compact />
+        </div>
       </div>
     </div>
   </section>

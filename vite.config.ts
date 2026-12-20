@@ -6,6 +6,10 @@ import tailwindcss from '@tailwindcss/vite'
 // Полностью статическая сборка: без внешних запросов и CDN.
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  build: {
+    // pdfmake (~850 kB) грузится лениво, только при формировании обновлённого счёта
+    chunkSizeWarningLimit: 900,
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

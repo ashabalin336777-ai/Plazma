@@ -50,7 +50,7 @@ export const PENDING_OFFERS: readonly PendingOffer[] = [
 ]
 
 export const DEMO_OFFER_NOTE =
-  'Приложенный учебный PDF-счёт DEMO-853933 сформирован на 9 базовых позиций (131 786 ₽). После подтверждения выбора по 10-й позиции менеджер сформирует обновлённый счёт или доп. счёт.'
+  'Исходный учебный PDF-счёт DEMO-853933 сформирован на 9 базовых позиций (131 786 ₽). Обновлённый счёт на 10 позиций формируется кнопкой «Скачать обновлённый счёт PDF».'
 
 export function findPendingOffer(id: string | null): PendingOffer | null {
   if (id === null) return null

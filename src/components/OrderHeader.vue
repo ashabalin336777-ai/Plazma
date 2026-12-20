@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Download } from 'lucide-vue-next'
 import StatusPill from '@/components/StatusPill.vue'
+import InvoiceActions from '@/components/InvoiceActions.vue'
 import { formatRub } from '@/lib/money'
 import type { Tone } from '@/data/states'
+import type { PendingOffer } from '@/data/pendingOffers'
 import type { Invoice, Payer } from '@/types/order'
 
 defineProps<{
@@ -18,6 +19,7 @@ defineProps<{
   totalNote: string
   /** Расчёт с учётом выбранного демо-варианта позиции 10; null — вариант не выбран */
   offerTotalKopecks: number | null
+  offer: PendingOffer | null
 }>()
 </script>
 
@@ -49,15 +51,8 @@ defineProps<{
           </p>
         </div>
 
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center lg:flex-col lg:items-end">
-          <a
-            :href="invoice.url"
-            :download="invoice.filename"
-            class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-button px-5 font-medium text-white shadow-brand hover:bg-brand-hover active:bg-brand-press"
-          >
-            <Download class="size-4" aria-hidden="true" />
-            Скачать счёт PDF
-          </a>
+        <div class="flex flex-col gap-2 lg:items-end">
+          <InvoiceActions :offer="offer" />
           <p class="text-xs text-mute">
             Счёт <span class="font-medium text-ink-2">{{ invoice.number }}</span> · учебный счёт, не для реальных платежей
           </p>
