@@ -58,6 +58,14 @@ const demoTotal = computed(() =>
   pricing.value.withOfferKopecks === null ? null : { totalKopecks: pricing.value.withOfferKopecks, note: DEMO_OFFER_NOTE },
 )
 
+// Тексты «Что сейчас» / «Что дальше» следуют за выбором варианта по позиции 10, если состояние это поддерживает
+const nowText = computed(() =>
+  selectedOffer.value && config.value.withOffer ? config.value.withOffer.now : config.value.now,
+)
+const nextText = computed(() =>
+  selectedOffer.value && config.value.withOffer ? config.value.withOffer.next : config.value.next,
+)
+
 const totalText = computed(() =>
   selectedOffer.value
     ? `Обновлённый расчёт по всем 10 позициям (включая выбранный вариант по позиции 10) — ${formatRub(pricing.value.withOfferKopecks ?? pricing.value.baseKopecks)}. Обновлённый учебный PDF-счёт доступен для скачивания; исходный счёт на 9 позиций (${formatRub(pricing.value.baseKopecks)}) также сохранён рядом.`
@@ -127,8 +135,8 @@ function openOffers() {
     </section>
 
     <NextStepCard
-      :now="config.now"
-      :next="config.next"
+      :now="nowText"
+      :next="nextText"
       :action-required="config.actionRequired"
       :action-text="config.actionText"
       :offer="selectedOffer"
